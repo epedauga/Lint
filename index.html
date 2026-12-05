@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lint — Portafolio de Arquitecto de Soluciones IA | Coderhouse</title>
+<meta name="description" content="Portafolio de Arquitecto de Soluciones IA — Introducción a la Inteligencia Artificial | Coderhouse. Lint: coach de entrevistas IA para desarrolladores.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --fg: #fafafa;
+    --muted: #a3a3a3;
+    --accent: #00D9FF;
+    --accent-soft: rgba(0, 217, 255, 0.08);
+    --accent-border: rgba(0, 217, 255, 0.2);
+    --accent-glow: rgba(0, 217, 255, 0.4);
+  }
+  * { font-family: 'Inter', sans-serif; }
+  body { background: var(--bg); }
+  .font-serif { font-family: 'Instrument Serif', serif; font-style: italic; }
+  .code-block { font-family: 'JetBrains Mono', monospace; }
+  
+  .gradient-text {
+    background: linear-gradient(180deg, #ffffff 0%, #a3a3a3 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .aurora::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: 50%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(ellipse at center, rgba(0, 217, 255, 0.04) 0%, transparent 60%);
+    transform: translateX(-50%);
+    animation: float 20s ease-in-out infinite;
+  }
+  .aurora::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(ellipse at center, rgba(120,120,140,0.08) 0%, transparent 60%);
+    animation: float 25s ease-in-out infinite reverse;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(-50%, 0) scale(1); }
+    50% { transform: translate(-50%, -50px) scale(1.1); }
+  }
+  
+  .grid-bg {
+    background-image: 
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+  
+  .noise {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  
+  .spotlight-card {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .spotlight-card::before {
+    content: '';
+    position: absolute;
+    top: var(--y, 50%);
+    left: var(--x, 50%);
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 40%);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .spotlight-card:hover::before { opacity: 1; }
+  .spotlight-card > * { position: relative; z-index: 1; }
+  
+  .bento-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+    backdrop-filter: blur(10px);
+  }
+  
+  .code-window {
+    background: linear-gradient(180deg, #0f0f0f 0%, #0a0a0a 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .code-window-header {
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+  
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  /* ===== MOBILE DRAWER MENU ===== */
+  .drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .drawer-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  
+  .drawer-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(85vw, 380px);
+    background: #0a0a0a;
+    border-left: 1px solid rgba(255,255,255,0.08);
+    z-index: 45;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .drawer-panel.open {
+    transform: translateX(0);
+  }
+  
+  .drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+    border-radius: 0.75rem;
+    transition: all 0.2s ease;
+    color: #a3a3a3;
+    text-decoration: none;
+  }
+  .drawer-link:hover,
+  .drawer-link:active {
+    background: rgba(255,255,255,0.05);
+    color: #ffffff;
+  }
+  .drawer-link:active {
+    transform: scale(0.98);
+  }
+  
+  .drawer-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.625rem;
+    color: #525252;
+    letter-spacing: 0.1em;
+    min-width: 2rem;
+  }
+  
+  .hamburger {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 50;
+  }
+  .hamburger-line {
+    position: absolute;
+    width: 18px;
+    height: 1.5px;
+    background: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 2px;
+  }
+  .hamburger-line:nth-child(1) { transform: translateY(-5px); }
+  .hamburger-line:nth-child(2) { transform: translateY(0); }
+  .hamburger-line:nth-child(3) { transform: translateY(5px); }
+  
+  .hamburger.active .hamburger-line:nth-child(1) {
+    transform: translateY(0) rotate(45deg);
+  }
+  .hamburger.active .hamburger-line:nth-child(2) {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  .hamburger.active .hamburger-line:nth-child(3) {
+    transform: translateY(0) rotate(-45deg);
+  }
+  
+  body.drawer-open {
+    overflow: hidden;
+  }
+  
+  .highlight-block {
+    position: relative;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.015) 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .highlight-block::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  }
+  
+  /* ===== ACCENT CIAN UTILITIES ===== */
+  .accent-text { color: var(--accent); }
+  .accent-bg { background-color: var(--accent); }
+  
+  .nav-link {
+    position: relative;
+    transition: color 0.2s ease;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    width: 0;
+    height: 1px;
+    background: var(--accent);
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+  }
+  .nav-link:hover {
+    color: var(--accent);
+  }
+  .nav-link:hover::after {
+    width: 100%;
+  }
+  
+  .hero-dot {
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+  
+  .accent-line {
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  
+  .badge-accent {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+  
+  .logo-accent {
+    background: var(--accent);
+    color: #0a0a0a;
+    transition: all 0.3s ease;
+  }
+  .logo-accent:hover {
+    box-shadow: 0 0 20px var(--accent-glow);
+    transform: scale(1.05);
+  }
+  
+  /* ===== PORTFOLIO BADGE 3 LÍNEAS ===== */
+  .portfolio-badge {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.875rem 1rem 0.875rem 1.125rem;
+    background: rgba(255,255,255,0.015);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 0.625rem;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    max-width: 100%;
+    overflow: hidden;
+  }
+  
+  .portfolio-badge::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(0, 217, 255, 0.3), transparent 60%);
+  }
+  
+  .portfolio-badge .badge-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  
+  .portfolio-badge .badge-title {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    line-height: 1.4;
+  }
+  
+  .portfolio-badge .badge-subject {
+    font-size: 0.6875rem;
+    color: #a3a3a3;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+  
+  .portfolio-badge .badge-subject strong {
+    color: #e5e5e5;
+    font-weight: 500;
+  }
+  
+  .portfolio-badge .badge-author {
+    font-size: 0.625rem;
+    color: #737373;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+  
+  .portfolio-badge .badge-author strong {
+    color: #a3a3a3;
+    font-weight: 500;
+  }
+  
+  .portfolio-badge .badge-sep {
+    color: #404040;
+    font-weight: 300;
+    user-select: none;
+  }
+  
+  .portfolio-badge .badge-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.06), transparent);
+    margin: 0.375rem 0;
+  }
+  
+  @media (min-width: 640px) {
+    .portfolio-badge {
+      padding: 0.875rem 1.25rem 0.875rem 1.375rem;
+    }
+    .portfolio-badge .badge-title {
+      font-size: 0.75rem;
+    }
+    .portfolio-badge .badge-subject {
+      font-size: 0.75rem;
+    }
+    .portfolio-badge .badge-author {
+      font-size: 0.6875rem;
+    }
+  }
+  
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0a0a; }
+  ::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #404040; }
+  
+  html, body { overflow-x: hidden; max-width: 100vw; }
+</style>
+</head>
+<body class="text-neutral-100 antialiased relative overflow-x-hidden">
+
+<!-- BACKGROUND LAYERS -->
+<div class="aurora"></div>
+<div class="fixed inset-0 z-0 grid-bg pointer-events-none"></div>
+<div class="noise"></div>
+
+<!-- MOBILE DRAWER OVERLAY -->
+<div id="drawerOverlay" class="drawer-overlay"></div>
+
+<!-- MOBILE DRAWER PANEL -->
+<aside id="drawerPanel" class="drawer-panel" aria-hidden="true">
+  <div class="px-5 pt-20 pb-8">
+    <div class="mb-8 pb-6 border-b border-white/5">
+      <div class="text-[10px] text-neutral-500 uppercase tracking-[0.2em] mb-2">Navegación</div>
+      <div class="text-xs text-neutral-600">5 módulos · 1 historia coherente</div>
+    </div>
+    
+    <nav class="space-y-1">
+      <a href="#problema" class="drawer-link">
+        <span class="drawer-num">01</span>
+        <div class="flex-1">
+          <div class="text-sm font-medium">Contexto del problema</div>
+          <div class="text-[11px] text-neutral-600 mt-0.5">Diagnóstico y punto de dolor</div>
+        </div>
+      </a>
+      <a href="#prompts" class="drawer-link">
+        <span class="drawer-num">02</span>
+        <div class="flex-1">
+          <div class="text-sm font-medium">Sistema de prompts</div>
+          <div class="text-[11px] text-neutral-600 mt-0.5">Ingeniería y Test A/B</div>
+        </div>
+      </a>
+      <a href="#galeria" class="drawer-link">
+        <span class="drawer-num">03</span>
+        <div class="flex-1">
+          <div class="text-sm font-medium">Galería visual</div>
+          <div class="text-[11px] text-neutral-600 mt-0.5">Identidad y activos</div>
+        </div>
+      </a>
+      <a href="#sonido" class="drawer-link">
+        <span class="drawer-num">04</span>
+        <div class="flex-1">
+          <div class="text-sm font-medium">Identidad sonora</div>
+          <div class="text-[11px] text-neutral-600 mt-0.5">Voz y guion</div>
+        </div>
+      </a>
+      <a href="#etica" class="drawer-link">
+        <span class="drawer-num">05</span>
+        <div class="flex-1">
+          <div class="text-sm font-medium">Manifiesto ético</div>
+          <div class="text-[11px] text-neutral-600 mt-0.5">Auditoría y riesgos</div>
+        </div>
+      </a>
+    </nav>
+    
+    <div class="mt-10 pt-6 border-t border-white/5">
+      <div class="text-[10px] text-neutral-500 uppercase tracking-[0.2em] mb-3">Autor</div>
+      <div class="text-sm text-white font-medium mb-1">Edgar Pedauga</div>
+      <div class="text-xs text-neutral-500 leading-relaxed">Introducción a la Inteligencia Artificial · Coderhouse</div>
+    </div>
+    
+    <div class="mt-6 pt-4 border-t border-white/5">
+      <div class="text-[10px] text-neutral-500 uppercase tracking-[0.2em] mb-2">Entrega</div>
+      <div class="text-xs text-neutral-400 leading-relaxed">Portafolio de Arquitecto de Soluciones IA</div>
+      <div class="text-[10px] text-neutral-600 mt-1">Diciembre 2026</div>
+    </div>
+  </div>
+</aside>
+
+<!-- NAV -->
+<nav class="fixed top-0 w-full bg-black/70 backdrop-blur-xl border-b border-white/5 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center">
+    <a href="#inicio" class="flex items-center gap-2.5 group min-h-[44px]">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 logo-accent">
+        <span class="font-bold text-sm">L</span>
+      </div>
+      <span class="font-semibold text-sm sm:text-base">Lint</span>
+    </a>
+    
+    <div class="hidden md:flex items-center gap-1 text-sm">
+      <a href="#problema" class="nav-link px-3 py-1.5 text-neutral-400 rounded-md">Problema</a>
+      <a href="#prompts" class="nav-link px-3 py-1.5 text-neutral-400 rounded-md">Prompts</a>
+      <a href="#galeria" class="nav-link px-3 py-1.5 text-neutral-400 rounded-md">Galería</a>
+      <a href="#sonido" class="nav-link px-3 py-1.5 text-neutral-400 rounded-md">Sonido</a>
+      <a href="#etica" class="nav-link px-3 py-1.5 text-neutral-400 rounded-md">Ética</a>
+    </div>
+    
+    <button id="menuBtn" class="md:hidden hamburger" aria-label="Abrir menú">
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="inicio" class="relative z-10 pt-24 sm:pt-32 pb-16 sm:pb-24 px-4 sm:px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="reveal">
+      
+      <!-- Portfolio Badge 3 LÍNEAS -->
+      <div class="flex items-start gap-3 mb-8 sm:mb-10">
+        <div class="flex-shrink-0 pt-2">
+          <div class="w-1.5 h-1.5 rounded-full animate-pulse hero-dot"></div>
+        </div>
+        <div class="portfolio-badge flex-1 min-w-0">
+          <div class="badge-row">
+            <span class="badge-title">Portafolio de Arquitecto de Soluciones IA</span>
+          </div>
+          <div class="badge-divider"></div>
+          <div class="badge-row">
+            <span class="badge-subject">Introducción a la Inteligencia Artificial <span class="badge-sep">|</span> <strong>Coderhouse</strong></span>
+          </div>
+          <div class="badge-divider"></div>
+          <div class="badge-row">
+            <span class="badge-author"><strong>Edgar Pedauga</strong> <span class="badge-sep">·</span> Dic. 2026</span>
+          </div>
+        </div>
+      </div>
+      
+      <h1 class="text-6xl sm:text-7xl md:text-9xl font-bold tracking-tighter mb-6 sm:mb-8 leading-[0.9]">
+        <span class="gradient-text">Lint</span><span class="font-serif accent-text">.</span>
+      </h1>
+      
+      <p class="text-lg sm:text-xl md:text-2xl text-neutral-400 max-w-2xl mb-4 leading-relaxed font-light">
+        Coach de entrevistas <em>behavioral</em> para desarrolladores del sector tech.
+      </p>
+      <p class="text-base sm:text-lg text-neutral-500 max-w-2xl mb-10 leading-relaxed">
+        Evalúa respuestas con el método <span class="text-white">STAR</span> y entrega feedback técnico accionable. Como un <span class="accent-text">linter</span> para tu narrativa profesional.
+      </p>
+      
+      <div class="flex flex-wrap gap-2 mb-12 sm:mb-16">
+        <span class="px-3 py-1.5 bg-white/5 border border-white/10 rounded-full text-[11px] sm:text-xs text-neutral-300">Sector Tech</span>
+        <span class="px-3 py-1.5 bg-white/5 border border-white/10 rounded-full text-[11px] sm:text-xs text-neutral-300">Método STAR</span>
+        <span class="px-3 py-1.5 bg-white/5 border border-white/10 rounded-full text-[11px] sm:text-xs text-neutral-300">Feedback accionable</span>
+        <span class="px-3 py-1.5 bg-white/5 border border-white/10 rounded-full text-[11px] sm:text-xs text-neutral-300">Human-in-the-loop</span>
+      </div>
+    </div>
+    
+    <!-- Stats -->
+    <div class="reveal grid grid-cols-2 md:grid-cols-4 gap-px bg-white/5 rounded-xl sm:rounded-2xl overflow-hidden border border-white/5">
+      <div class="bg-black/40 p-4 sm:p-6">
+        <div class="text-2xl sm:text-3xl font-bold text-white mb-1">90<span class="accent-text">%</span></div>
+        <div class="text-[10px] sm:text-xs text-neutral-500 leading-tight">Feedback con prácticas reales</div>
+      </div>
+      <div class="bg-black/40 p-4 sm:p-6">
+        <div class="text-2xl sm:text-3xl font-bold text-white mb-1"><span class="accent-text">-</span>30<span class="accent-text">%</span></div>
+        <div class="text-[10px] sm:text-xs text-neutral-500 leading-tight">Respuestas incompletas</div>
+      </div>
+      <div class="bg-black/40 p-4 sm:p-6">
+        <div class="text-2xl sm:text-3xl font-bold text-white mb-1">5</div>
+        <div class="text-[10px] sm:text-xs text-neutral-500 leading-tight">Módulos integrados</div>
+      </div>
+      <div class="bg-black/40 p-4 sm:p-6">
+        <div class="text-2xl sm:text-3xl font-bold text-white mb-1">v2</div>
+        <div class="text-[10px] sm:text-xs text-neutral-500 leading-tight">Versión ganadora</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="relative z-10 py-6 sm:py-8 border-y border-white/5 overflow-hidden bg-black/20">
+  <div class="flex whitespace-nowrap marquee">
+    <div class="flex items-center gap-6 sm:gap-12 px-4 sm:px-6 text-xs sm:text-sm text-neutral-500">
+      <span class="accent-text">◆ LINT</span>
+      <span>◆ PROMPT ENGINEERING</span>
+      <span>◆ IDENTIDAD VISUAL</span>
+      <span>◆ DISEÑO SONORO</span>
+      <span>◆ ÉTICA APLICADA</span>
+      <span>◆ HUMAN-IN-THE-LOOP</span>
+      <span>◆ MÉTODO STAR</span>
+      <span class="accent-text">◆ LINT</span>
+      <span>◆ PROMPT ENGINEERING</span>
+      <span>◆ IDENTIDAD VISUAL</span>
+      <span>◆ DISEÑO SONORO</span>
+      <span>◆ ÉTICA APLICADA</span>
+      <span>◆ HUMAN-IN-THE-LOOP</span>
+      <span>◆ MÉTODO STAR</span>
+    </div>
+  </div>
+</div>
+
+<!-- 01 CONTEXTO DEL PROBLEMA -->
+<section id="problema" class="relative z-10 py-16 sm:py-24 md:py-32 px-4 sm:px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="reveal mb-10 sm:mb-16">
+      <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+        <div class="h-px w-8 sm:w-12 accent-line"></div>
+        <span class="text-[10px] sm:text-xs text-neutral-500 tracking-[0.2em] sm:tracking-[0.3em] uppercase">Módulo 01 · Diagnóstico</span>
+      </div>
+      <h2 class="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 sm:mb-6">
+        Contexto del<br><span class="font-serif text-neutral-400">problema</span>
+      </h2>
+      <p class="text-base sm:text-lg text-neutral-400 max-w-2xl">El diagnóstico que define por qué existe esta solución.</p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 mb-3 sm:mb-4">
+      <div class="reveal spotlight-card md:col-span-2 p-6 sm:p-8 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+        <div class="text-[10px] sm:text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-3 sm:mb-4">El punto de dolor</div>
+        <h3 class="text-xl sm:text-2xl font-semibold text-white mb-3 sm:mb-4 leading-tight">Los candidatos tech reciben feedback genérico o nulo tras entrevistas <em>behavioral</em>.</h3>
+        <p class="text-sm sm:text-base text-neutral-400 leading-relaxed">No saben si su respuesta sobre "un conflicto con un compañero" o "un bug crítico" fue efectiva, porque nadie les dice qué faltó: la métrica del resultado, la claridad de la acción, o el contexto de la situación.</p>
+      </div>
+      <div class="reveal spotlight-card p-6 sm:p-8 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+        <div class="text-[10px] sm:text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-3 sm:mb-4">Público</div>
+        <div class="text-3xl sm:text-4xl font-bold text-white mb-2 sm:mb-3">Dev</div>
+        <p class="text-xs sm:text-sm text-neutral-400">Desarrolladores junior a senior preparándose para entrevistas en empresas tech de producto.</p>
+      </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 mb-3 sm:mb-4">
+      <div class="reveal spotlight-card p-6 sm:p-8 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+        <div class="text-[10px] sm:text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-3 sm:mb-4">Propósito</div>
+        <p class="text-sm sm:text-base text-neutral-200 leading-relaxed">Evaluar respuestas con el método STAR, detectar vacíos estructurales y ofrecer mejoras accionables sin inventar experiencia.</p>
+      </div>
+      <div class="reveal spotlight-card p-6 sm:p-8 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+        <div class="text-[10px] sm:text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-3 sm:mb-4">Capacidad IA</div>
+        <p class="text-sm sm:text-base text-neutral-200 leading-relaxed">Modelo autorregresivo con comprensión de contexto laboral y análisis estructurado.</p>
+      </div>
+      <div class="reveal spotlight-card p-6 sm:p-8 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+        <div class="text-[10px] sm:text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-3 sm:mb-4">Enfoque</div>
+        <p class="text-sm sm:text-base text-neutral-200 leading-relaxed">Sector tech, entrevistas de comportamiento, feedback técnico accionable.</p>
+      </div>
+    </div>
+    
+    <div class="reveal highlight-block p-6 sm:p-8 rounded-xl sm:rounded-2xl">
+      <div class="flex items-center justify-between mb-4 sm:mb-6">
+        <h3 class="text-lg sm:text-xl font-semibold text-white">Criterios de éxito</h3>
+        <span class="text-[10px] sm:text-xs px-2 py-1 badge-accent rounded-full font-medium">Metas medibles</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">
+        <div class="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-lg sm:rounded-xl bg-black/40 border border-white/5">
+          <div class="text-4xl sm:text-5xl font-bold gradient-text leading-none flex-shrink-0">90<span class="accent-text text-xl sm:text-2xl">%</span></div>
+          <div>
+            <div class="font-medium text-white mb-1 text-sm sm:text-base">Feedback técnico</div>
+            <div class="text-xs sm:text-sm text-neutral-400">Del feedback cita buenas prácticas reales de ingeniería (CI/CD, refactor, deploy).</div>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-lg sm:rounded-xl bg-black/40 border border-white/5">
+          <div class="text-4xl sm:text-5xl font-bold gradient-text leading-none flex-shrink-0"><span class="accent-text">-</span>30<span class="accent-text text-xl sm:text-2xl">%</span></div>
+          <div>
+            <div class="font-medium text-white mb-1 text-sm sm:text-base">Respuestas incompletas</div>
+            <div class="text-xs sm:text-sm text-neutral-400">Reducción de respuestas "incompletas" en simulacros tras 3 iteraciones.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 SISTEMA DE PROMPTS -->
+<section id="prompts" class="relative z-10 py-16 sm:py-24 md:py-32 px-4 sm:px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="reveal mb-10 sm:mb-16">
+      <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+        <div class="h-px w-8 sm:w-12 accent-line"></div>
+        <span class="text-[10px] sm:text-xs text-neutral-500 tracking-[0.2em] sm:tracking-[0.3em] uppercase">Módulo 02 · Ingeniería</span>
+      </div>
+      <h2 class="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 sm:mb-6">
+        Sistema de<br><span class="font-serif text-neutral-400">prompts final</span>
+      </h2>
+      <p class="text-base sm:text-lg text-neutral-400 max-w-2xl">El núcleo lógico que convierte una respuesta cruda en feedback técnico accionable.</p>
+    </div>
+    
+    <div class="reveal code-window rounded-xl sm:rounded-2xl overflow-hidden mb-6 sm:mb-8">
+      <div class="code-window-header px-4 sm:px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-red-500/60"></div>
+          <div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-yellow-500/60"></div>
+          <div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-green-500/60"></div>
+        </div>
+        <span class="text-[10px] sm:text-xs text-neutral-500 code-block truncate max-w-[50%]">lint-v2.md</span>
+        <button class="text-[10px] sm:text-xs text-neutral-500 hover:text-white transition-colors flex-shrink-0">Copiar</button>
+      </div>
+      <pre class="p-4 sm:p-6 md:p-8 text-xs sm:text-sm leading-relaxed overflow-x-auto"><code class="code-block text-neutral-300"><span class="text-neutral-500"># Rol</span>
+<span class="text-white">Actúa como un Senior Tech Recruiter y Engineering Manager</span> con 10+ años de experiencia.
+
+<span class="text-neutral-500"># Contexto</span>
+Soy un desarrollador preparándome para una <span class="text-white">entrevista de comportamiento</span>.
+
+<span class="text-neutral-500"># Tarea</span>
+Evalúa mi respuesta usando el método <span class="text-white">STAR</span>:
+- Situación: ¿Contexto claro?
+- Tarea: ¿Mi rol definido?
+- Acción: ¿Qué hice yo específicamente?
+- Resultado: ¿Métrica o impacto cuantificable?
+
+<span class="text-neutral-500"># Formato de salida</span>
+1. Diagnóstico STAR (breve, por componente).
+2. 2-3 mejoras accionables con ejemplos.
+3. Una pregunta de seguimiento.
+
+<span class="text-neutral-500"># Restricciones</span>
+- No inventes experiencias ni métricas.
+- Usa terminología tech real (deploy, refactor, CI/CD).
+- Máximo 150 palabras.
+- No uses lenguaje motivacional genérico.
+
+<span class="text-neutral-500"># Ejemplo (Few-Shot)</span>
+Entrada: "Arreglé un bug que afectaba a los usuarios."
+Salida esperada:
+- Situación: ✓
+- Tarea: ✗ (no se menciona tu rol)
+- Acción: ✗ (¿qué hiciste tú?)
+- Resultado: ✗ (¿cuántos usuarios afectados?)
+Mejora: Especifica el stack y la métrica post-fix.</code></pre>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+      <div class="reveal p-6 sm:p-8 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+        <h3 class="text-base sm:text-lg font-semibold text-white mb-4 sm:mb-5">Justificación</h3>
+        <ul class="space-y-3 sm:space-y-4 text-xs sm:text-sm">
+          <li class="flex gap-3"><span class="text-white font-mono text-[10px] sm:text-xs mt-1 flex-shrink-0">01</span><span class="text-neutral-300"><strong class="text-white">Rol dual:</strong> Recruiter + Engineering Manager asegura feedback humano y técnico.</span></li>
+          <li class="flex gap-3"><span class="text-white font-mono text-[10px] sm:text-xs mt-1 flex-shrink-0">02</span><span class="text-neutral-300"><strong class="text-white">No inventar:</strong> evita alucinaciones que harían al candidato mentir.</span></li>
+          <li class="flex gap-3"><span class="text-white font-mono text-[10px] sm:text-xs mt-1 flex-shrink-0">03</span><span class="text-neutral-300"><strong class="text-white">150 palabras:</strong> fuerza síntesis accionable.</span></li>
+          <li class="flex gap-3"><span class="text-white font-mono text-[10px] sm:text-xs mt-1 flex-shrink-0">04</span><span class="text-neutral-300"><strong class="text-white">Few-Shot:</strong> calibra el estándar de calidad.</span></li>
+        </ul>
+      </div>
+      
+      <div class="reveal highlight-block p-6 sm:p-8 rounded-xl sm:rounded-2xl">
+        <div class="flex items-center justify-between mb-4 sm:mb-5">
+          <h3 class="text-base sm:text-lg font-semibold text-white">Test A/B</h3>
+          <span class="text-[10px] sm:text-xs px-2 py-1 badge-accent rounded-full font-medium">V2 gana ✓</span>
+        </div>
+        <div class="space-y-2 sm:space-y-3 text-xs sm:text-sm">
+          <div class="flex items-center justify-between p-2.5 sm:p-3 rounded-lg bg-black/40 border border-white/5">
+            <span class="text-neutral-400">Feedback técnico</span>
+            <div class="flex gap-2 text-[11px] sm:text-sm">
+              <span class="text-neutral-600">V1</span>
+              <span class="accent-text font-medium">V2 ✓</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between p-2.5 sm:p-3 rounded-lg bg-black/40 border border-white/5">
+            <span class="text-neutral-400">Terminología</span>
+            <div class="flex gap-2 text-[11px] sm:text-sm">
+              <span class="text-neutral-600">Ausente</span>
+              <span class="accent-text font-medium">Consistente</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between p-2.5 sm:p-3 rounded-lg bg-black/40 border border-white/5">
+            <span class="text-neutral-400">Longitud</span>
+            <div class="flex gap-2 text-[11px] sm:text-sm">
+              <span class="text-neutral-600">~400</span>
+              <span class="accent-text font-medium">≤150</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between p-2.5 sm:p-3 rounded-lg bg-black/40 border border-white/5">
+            <span class="text-neutral-400">Alucinaciones</span>
+            <div class="flex gap-2 text-[11px] sm:text-sm">
+              <span class="text-neutral-600">Frecuentes</span>
+              <span class="accent-text font-medium">Bloqueadas</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 GALERÍA VISUAL -->
+<section id="galeria" class="relative z-10 py-16 sm:py-24 md:py-32 px-4 sm:px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="reveal mb-10 sm:mb-16">
+      <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+        <div class="h-px w-8 sm:w-12 accent-line"></div>
+        <span class="text-[10px] sm:text-xs text-neutral-500 tracking-[0.2em] sm:tracking-[0.3em] uppercase">Módulo 03 · Identidad Visual</span>
+      </div>
+      <h2 class="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 sm:mb-6">
+        Galería de<br><span class="font-serif text-neutral-400">activos visuales</span>
+      </h2>
+      <p class="text-base sm:text-lg text-neutral-400 max-w-2xl">Minimalismo abstracto, paleta monocromática, estética tech-clean.</p>
+    </div>
+    
+    <div class="reveal code-window rounded-xl sm:rounded-2xl overflow-hidden mb-6 sm:mb-8">
+      <div class="code-window-header px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <span class="text-[10px] sm:text-xs text-neutral-500 code-block truncate">lint-master-style.md</span>
+        <span class="text-[10px] text-neutral-600 flex-shrink-0 hidden sm:inline">Reutilizable</span>
+      </div>
+      <pre class="p-4 sm:p-6 md:p-8 text-xs sm:text-sm leading-relaxed overflow-x-auto"><code class="code-block text-neutral-300"><span class="text-neutral-500">## Estilo</span>
+Ilustración 3D abstracta minimalista, estilo tech-clean.
+
+<span class="text-neutral-500">## Sujeto</span>
+Formas geométricas flotantes (cubos, esferas, nodos).
+
+<span class="text-neutral-500">## Paleta</span>
+Monocromática: negro #000, blanco #FFF, grises.
+
+<span class="text-neutral-500">## Iluminación</span>
+Estudio suave, sombras delicadas.
+
+<span class="text-neutral-500">## Composición</span>
+Mucho espacio negativo, perspectiva isométrica sutil.
+
+<span class="text-neutral-500">## Materiales</span>
+Acabados mate, superficies limpias.</code></pre>
+    </div>
+    
+    <div class="reveal mb-8 sm:mb-12 p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-red-500/10 bg-red-500/[0.02]">
+      <div class="flex items-start gap-3 sm:gap-4">
+        <div class="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-xs font-semibold text-red-400 uppercase tracking-wider mb-2">Negative Prompting</div>
+          <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">Evitar: fotorrealismo, colores neón, interfaces saturadas, figuras humanas distorsionadas, texto ilegible, fondos desordenados, iluminación dura, sombras dramáticas, anime, baja resolución.</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-6 gap-3 sm:gap-4 mb-8 sm:mb-12">
+      <div class="reveal spotlight-card md:col-span-3 md:row-span-2 rounded-xl sm:rounded-2xl bento-card border border-white/5 overflow-hidden">
+        <div class="aspect-square sm:aspect-[4/3] md:aspect-square bg-gradient-to-br from-neutral-900 via-black to-neutral-950 relative overflow-hidden flex items-center justify-center">
+          <div class="absolute inset-0 grid-bg opacity-50"></div>
+          <div class="relative flex gap-2 sm:gap-4 items-center">
+            <div class="w-10 h-10 sm:w-16 sm:h-16 bg-white/10 backdrop-blur rounded-xl sm:rounded-2xl border border-white/20 rotate-12"></div>
+            <div class="w-10 h-10 sm:w-16 sm:h-16 bg-white/5 backdrop-blur rounded-xl sm:rounded-2xl border border-white/10 -rotate-6"></div>
+            <div class="w-10 h-10 sm:w-16 sm:h-16 bg-white/10 backdrop-blur rounded-xl sm:rounded-2xl border border-white/20 rotate-3"></div>
+            <div class="w-10 h-10 sm:w-16 sm:h-16 bg-white/5 backdrop-blur rounded-xl sm:rounded-2xl border border-white/10 -rotate-12"></div>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6">
+          <div class="text-[10px] sm:text-xs text-neutral-500 mb-2">Activo 01</div>
+          <h4 class="text-lg sm:text-xl font-semibold text-white mb-2">Análisis STAR</h4>
+          <p class="text-xs sm:text-sm text-neutral-400">Descomposición de una respuesta en sus 4 componentes estructurales: Situación, Tarea, Acción, Resultado.</p>
+        </div>
+      </div>
+      
+      <div class="reveal spotlight-card md:col-span-3 rounded-xl sm:rounded-2xl bento-card border border-white/5 overflow-hidden">
+        <div class="aspect-[4/3] bg-gradient-to-br from-neutral-900 via-black to-neutral-950 relative overflow-hidden flex items-center justify-center">
+          <div class="absolute inset-0 grid-bg opacity-50"></div>
+          <div class="relative">
+            <div class="w-16 h-16 sm:w-24 sm:h-24 border-4 border-white/20 rounded-full flex items-center justify-center">
+              <div class="w-8 h-8 sm:w-12 sm:h-12 bg-white/10 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6">
+          <div class="text-[10px] sm:text-xs text-neutral-500 mb-2">Activo 02</div>
+          <h4 class="text-lg sm:text-xl font-semibold text-white mb-2">Feedback iterativo</h4>
+          <p class="text-xs sm:text-sm text-neutral-400">Ciclo entre respuesta del candidato y mejora sugerida.</p>
+        </div>
+      </div>
+      
+      <div class="reveal spotlight-card md:col-span-3 rounded-xl sm:rounded-2xl bento-card border border-white/5 overflow-hidden">
+        <div class="aspect-[4/3] bg-gradient-to-br from-neutral-900 via-black to-neutral-950 relative overflow-hidden flex items-center justify-center">
+          <div class="absolute inset-0 grid-bg opacity-50"></div>
+          <div class="relative flex gap-2">
+            <div class="w-10 h-10 sm:w-14 sm:h-14 bg-white/10 rounded-lg border border-white/20"></div>
+            <div class="w-10 h-10 sm:w-14 sm:h-14 border-4 border-white/20 rounded-lg mt-4"></div>
+          </div>
+        </div>
+        <div class="p-4 sm:p-6">
+          <div class="text-[10px] sm:text-xs text-neutral-500 mb-2">Activo 03</div>
+          <h4 class="text-lg sm:text-xl font-semibold text-white mb-2">Human-in-the-loop</h4>
+          <p class="text-xs sm:text-sm text-neutral-400">Colaboración entre IA y criterio humano.</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="reveal highlight-block p-6 sm:p-8 rounded-xl sm:rounded-2xl">
+      <div class="flex items-start gap-3 sm:gap-4">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white/10 border border-white/10 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        </div>
+        <div>
+          <h3 class="font-semibold text-white mb-2 text-sm sm:text-base">Reflexión sobre la iteración</h3>
+          <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">La consistencia visual se logró reutilizando el Prompt de Estilo Maestro y variando solo la variable de sujeto. El Negative Prompting fue clave para evitar elementos ajenos a la identidad. El resultado: una galería que parece parte de un mismo producto, no de tres generaciones independientes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 IDENTIDAD SONORA -->
+<section id="sonido" class="relative z-10 py-16 sm:py-24 md:py-32 px-4 sm:px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="reveal mb-10 sm:mb-16">
+      <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+        <div class="h-px w-8 sm:w-12 accent-line"></div>
+        <span class="text-[10px] sm:text-xs text-neutral-500 tracking-[0.2em] sm:tracking-[0.3em] uppercase">Módulo 04 · Voz</span>
+      </div>
+      <h2 class="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 sm:mb-6">
+        Identidad<br><span class="font-serif text-neutral-400">sonora</span>
+      </h2>
+      <p class="text-base sm:text-lg text-neutral-400 max-w-2xl">Una voz que transmite empatía, precisión técnica y acompañamiento sin dramatismo.</p>
+    </div>
+    
+    <div class="reveal p-6 sm:p-8 rounded-xl sm:rounded-2xl bento-card border border-white/5 mb-6 sm:mb-8">
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 sm:gap-6">
+        <div>
+          <div class="text-[10px] sm:text-xs text-neutral-500 uppercase tracking-wider mb-1 sm:mb-2">Modelo</div>
+          <div class="text-white font-medium text-sm sm:text-base">Multilingual v2</div>
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-xs text-neutral-500 uppercase tracking-wider mb-1 sm:mb-2">Voz</div>
+          <div class="text-white font-medium text-sm sm:text-base">Empathetic Coach</div>
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-xs text-neutral-500 uppercase tracking-wider mb-1 sm:mb-2">Estabilidad</div>
+          <div class="text-white font-medium text-sm sm:text-base">65%</div>
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-xs text-neutral-500 uppercase tracking-wider mb-1 sm:mb-2">Similitud</div>
+          <div class="text-white font-medium text-sm sm:text-base">75%</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <div class="text-[10px] sm:text-xs text-neutral-500 uppercase tracking-wider mb-1 sm:mb-2">Style</div>
+          <div class="text-white font-medium text-sm sm:text-base">20%</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="reveal code-window rounded-xl sm:rounded-2xl overflow-hidden">
+      <div class="code-window-header px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <span class="text-[10px] sm:text-xs text-neutral-500 code-block truncate">lint-guion-sonoro.md</span>
+        <span class="text-[10px] text-neutral-600 flex-shrink-0 hidden sm:inline">Con anotaciones</span>
+      </div>
+      <div class="p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-8">
+        <div class="flex gap-3 sm:gap-4">
+          <div class="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[10px] sm:text-xs font-mono text-neutral-400">01</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] sm:text-xs text-neutral-500 mb-1.5 sm:mb-2 uppercase tracking-wider">Apertura · Tono sereno</div>
+            <p class="text-sm sm:text-base text-neutral-200 leading-relaxed">[pausa breve] Analicé tu respuesta sobre el incidente de producción. Veo una base técnica sólida, pero hay tres puntos donde el método STAR puede fortalecerse.</p>
+          </div>
+        </div>
+        <div class="h-px bg-white/5"></div>
+        <div class="flex gap-3 sm:gap-4">
+          <div class="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[10px] sm:text-xs font-mono text-neutral-400">02</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] sm:text-xs text-neutral-500 mb-1.5 sm:mb-2 uppercase tracking-wider">Diagnóstico · Tono analítico</div>
+            <p class="text-sm sm:text-base text-neutral-200 leading-relaxed">[énfasis leve] La Situación y la Tarea están claras. Pero en la Acción, dijiste "el equipo hizo un rollback". [pausa] Necesito saber qué hiciste <em>vos</em> específicamente.</p>
+          </div>
+        </div>
+        <div class="h-px bg-white/5"></div>
+        <div class="flex gap-3 sm:gap-4">
+          <div class="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[10px] sm:text-xs font-mono text-neutral-400">03</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] sm:text-xs text-neutral-500 mb-1.5 sm:mb-2 uppercase tracking-wider">Resultado · Tono de coaching</div>
+            <p class="text-sm sm:text-base text-neutral-200 leading-relaxed">Y en el Resultado, falta métrica. [pausa reflexiva] ¿Cuánto se redujo el tiempo de downtime? Sin números, el entrevistador no puede dimensionar el impacto.</p>
+          </div>
+        </div>
+        <div class="h-px bg-white/5"></div>
+        <div class="flex gap-3 sm:gap-4">
+          <div class="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[10px] sm:text-xs font-mono text-neutral-400">04</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] sm:text-xs text-neutral-500 mb-1.5 sm:mb-2 uppercase tracking-wider">Cierre · Tono empático</div>
+            <p class="text-sm sm:text-base text-neutral-200 leading-relaxed">[tono cálido] Tenés la experiencia. Solo falta empaquetarla con estructura y métricas. Probá de nuevo con esos ajustes.</p>
+          </div>
+        </div>
+      </div>
+      <div class="px-4 sm:px-6 md:px-8 py-4 sm:py-5 border-t border-white/5 bg-white/[0.03]">
+        <div class="flex items-start gap-3">
+          <svg class="w-4 h-4 text-neutral-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <p class="text-[11px] sm:text-xs text-neutral-400 leading-relaxed"><strong class="text-neutral-300">Aviso de transparencia:</strong> Demostración sonora generada con IA mediante ElevenLabs. Se documenta únicamente el guion técnico, conforme a la consigna académica.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 MANIFIESTO ÉTICO -->
+<section id="etica" class="relative z-10 py-16 sm:py-24 md:py-32 px-4 sm:px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="reveal mb-10 sm:mb-16">
+      <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+        <div class="h-px w-8 sm:w-12 accent-line"></div>
+        <span class="text-[10px] sm:text-xs text-neutral-500 tracking-[0.2em] sm:tracking-[0.3em] uppercase">Módulo 05 · Auditoría</span>
+      </div>
+      <h2 class="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 sm:mb-6">
+        Manifiesto ético<br><span class="font-serif text-neutral-400">y de riesgos</span>
+      </h2>
+      <p class="text-base sm:text-lg text-neutral-400 max-w-2xl">Gobernanza, auditoría y compromiso humano.</p>
+    </div>
+    
+    <div class="reveal grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-8 sm:mb-12">
+      <div class="spotlight-card p-5 sm:p-6 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center mb-3 sm:mb-4">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2 text-sm sm:text-base">Transparencia</h3>
+        <p class="text-xs sm:text-sm text-neutral-400">Toda voz sintética se identifica como tal. El usuario sabe que interactúa con IA.</p>
+      </div>
+      <div class="spotlight-card p-5 sm:p-6 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center mb-3 sm:mb-4">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2 text-sm sm:text-base">Privacidad</h3>
+        <p class="text-xs sm:text-sm text-neutral-400">Los datos del CV y respuestas no se almacenan. Las sesiones son efímeras.</p>
+      </div>
+      <div class="spotlight-card p-5 sm:p-6 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center mb-3 sm:mb-4">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2 text-sm sm:text-base">Propiedad intelectual</h3>
+        <p class="text-xs sm:text-sm text-neutral-400">Voz de biblioteca ElevenLabs. No se clonan voces reales sin consentimiento.</p>
+      </div>
+    </div>
+    
+    <div class="reveal mb-8 sm:mb-12">
+      <h3 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Auditoría de riesgos</h3>
+      <div class="space-y-3">
+        <div class="spotlight-card p-5 sm:p-6 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+          <div class="flex items-start gap-3 mb-3">
+            <h4 class="font-semibold text-white flex-1 text-sm sm:text-base">Sesgo algorítmico</h4>
+            <span class="text-[10px] sm:text-xs px-2 py-0.5 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full flex-shrink-0">Alto</span>
+          </div>
+          <p class="text-xs sm:text-sm text-neutral-400 mb-2 sm:mb-3">El modelo podría penalizar inconscientemente respuestas con estructuras narrativas culturalmente distintas.</p>
+          <p class="text-xs sm:text-sm text-neutral-200"><strong class="text-white">Mitigación:</strong> Prompt neutro que evalúa estructura (STAR), no contenido cultural.</p>
+        </div>
+        
+        <div class="spotlight-card p-5 sm:p-6 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+          <div class="flex items-start gap-3 mb-3">
+            <h4 class="font-semibold text-white flex-1 text-sm sm:text-base">Alucinaciones</h4>
+            <span class="text-[10px] sm:text-xs px-2 py-0.5 bg-orange-500/10 text-orange-400 border border-orange-500/20 rounded-full flex-shrink-0">Medio</span>
+          </div>
+          <p class="text-xs sm:text-sm text-neutral-400 mb-2 sm:mb-3">Inventar métricas o tecnologías que el candidato no mencionó.</p>
+          <p class="text-xs sm:text-sm text-neutral-200"><strong class="text-white">Mitigación:</strong> Restricción explícita "no inventes experiencias". Si falta info, el modelo pregunta.</p>
+        </div>
+        
+        <div class="spotlight-card p-5 sm:p-6 rounded-xl sm:rounded-2xl bento-card border border-white/5">
+          <div class="flex items-start gap-3 mb-3">
+            <h4 class="font-semibold text-white flex-1 text-sm sm:text-base">Privacidad de datos</h4>
+            <span class="text-[10px] sm:text-xs px-2 py-0.5 bg-orange-500/10 text-orange-400 border border-orange-500/20 rounded-full flex-shrink-0">Medio</span>
+          </div>
+          <p class="text-xs sm:text-sm text-neutral-400 mb-2 sm:mb-3">El candidato podría compartir nombres de empresas o proyectos confidenciales.</p>
+          <p class="text-xs sm:text-sm text-neutral-200"><strong class="text-white">Mitigación:</strong> Aviso previo: "anonimiza empresas y clientes". Sesiones no persistentes.</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="reveal rounded-xl sm:rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-br from-white to-neutral-100 text-black">
+      <div class="p-6 sm:p-8 md:p-12">
+        <div class="text-[10px] sm:text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-3 sm:mb-4">Compromiso</div>
+        <h3 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-6 tracking-tight">Human-in-the-loop</h3>
+        <p class="text-sm sm:text-base text-neutral-600 mb-6 sm:mb-8 max-w-2xl leading-relaxed">Lint <strong>nunca reemplaza</strong> el criterio del candidato. Funciona como herramienta de diagnóstico estructural.</p>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-8">
+          <div class="p-3 sm:p-5 rounded-lg sm:rounded-xl bg-white border border-neutral-200">
+            <div class="text-[10px] sm:text-xs font-mono text-neutral-400 mb-1 sm:mb-2">01</div>
+            <p class="text-[11px] sm:text-sm text-neutral-700 leading-tight">El candidato escribe su respuesta libremente.</p>
+          </div>
+          <div class="p-3 sm:p-5 rounded-lg sm:rounded-xl bg-white border border-neutral-200">
+            <div class="text-[10px] sm:text-xs font-mono text-neutral-400 mb-1 sm:mb-2">02</div>
+            <p class="text-[11px] sm:text-sm text-neutral-700 leading-tight">La IA evalúa estructura STAR y señala vacíos.</p>
+          </div>
+          <div class="p-3 sm:p-5 rounded-lg sm:rounded-xl bg-white border border-neutral-200">
+            <div class="text-[10px] sm:text-xs font-mono text-neutral-400 mb-1 sm:mb-2">03</div>
+            <p class="text-[11px] sm:text-sm text-neutral-700 leading-tight">El candidato decide qué sugerencias aplicar.</p>
+          </div>
+          <div class="p-3 sm:p-5 rounded-lg sm:rounded-xl bg-black text-white border border-neutral-800">
+            <div class="text-[10px] sm:text-xs font-mono text-neutral-500 mb-1 sm:mb-2">04</div>
+            <p class="text-[11px] sm:text-sm text-neutral-300 leading-tight">Un mentor humano valida la versión final.</p>
+          </div>
+        </div>
+        
+        <p class="text-xs sm:text-sm text-neutral-500 border-t border-neutral-200 pt-4 sm:pt-6 italic">La IA sugiere. El humano decide. La responsabilidad profesional siempre es del candidato.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="relative z-10 py-10 sm:py-16 px-4 sm:px-6 border-t border-white/5">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 mb-8 sm:mb-12">
+      <div>
+        <div class="flex items-center gap-3 mb-3 sm:mb-4">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 logo-accent">
+            <span class="text-black font-bold text-sm">L</span>
+          </div>
+          <span class="font-semibold text-white text-sm sm:text-base">Lint</span>
+        </div>
+        <p class="text-xs sm:text-sm text-neutral-500 leading-relaxed">Coach de entrevistas IA para desarrolladores. Como un linter para tu narrativa profesional.</p>
+      </div>
+      <div>
+        <div class="text-[10px] sm:text-xs text-neutral-500 uppercase tracking-wider mb-2 sm:mb-4">Autor</div>
+        <p class="text-white font-medium text-sm sm:text-base">Edgar Pedauga</p>
+        <p class="text-xs sm:text-sm text-neutral-500">Introducción a la Inteligencia Artificial · Coderhouse</p>
+      </div>
+      <div>
+        <div class="text-[10px] sm:text-xs text-neutral-500 uppercase tracking-wider mb-2 sm:mb-4">Entrega</div>
+        <p class="text-white font-medium text-sm sm:text-base">Diciembre 2026</p>
+        <p class="text-xs sm:text-sm text-neutral-500">Portafolio de Arquitecto de Soluciones IA</p>
+      </div>
+    </div>
+    <div class="pt-6 sm:pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-[10px] sm:text-xs text-neutral-600">
+      <span>© 2026 Edgar Pedauga. Proyecto académico.</span>
+      <span>Diseñado y desarrollado con IA · GitHub Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const drawerOverlay = document.getElementById('drawerOverlay');
+  const drawerPanel = document.getElementById('drawerPanel');
+  const drawerLinks = document.querySelectorAll('.drawer-link');
+  
+  function openDrawer() {
+    menuBtn.classList.add('active');
+    drawerOverlay.classList.add('open');
+    drawerPanel.classList.add('open');
+    drawerPanel.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('drawer-open');
+  }
+  
+  function closeDrawer() {
+    menuBtn.classList.remove('active');
+    drawerOverlay.classList.remove('open');
+    drawerPanel.classList.remove('open');
+    drawerPanel.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('drawer-open');
+  }
+  
+  menuBtn.addEventListener('click', () => {
+    if (drawerPanel.classList.contains('open')) {
+      closeDrawer();
+    } else {
+      openDrawer();
+    }
+  });
+  
+  drawerOverlay.addEventListener('click', closeDrawer);
+  
+  drawerLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      closeDrawer();
+    });
+  });
+  
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawerPanel.classList.contains('open')) {
+      closeDrawer();
+    }
+  });
+  
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768 && drawerPanel.classList.contains('open')) {
+      closeDrawer();
+    }
+  });
+  
+  if (window.matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll('.spotlight-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        card.style.setProperty('--x', x + '%');
+        card.style.setProperty('--y', y + '%');
+      });
+    });
+  }
+  
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        const offset = 70;
+        const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
